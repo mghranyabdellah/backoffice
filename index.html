@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFG Bank — Backoffice CTT</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root{
+  /* CFG BANK OFFICIAL COLORS */
+  --cfg-red:#E6332A; 
+  --cfg-red-dark:#B8221B;
+  --cfg-red-soft:rgba(230,51,42,0.08);
+  --cfg-black:#000000;
+  
+  /* THEME */
+  --bg:#F4F6F9;
+  --surface:#FFFFFF;
+  --text-main:#111827;
+  --text-muted:#6B7280;
+  --border:#E5E7EB;
+  
+  /* STATUS COLORS */
+  --status-red:#EF4444; --status-red-bg:#FEF2F2;
+  --status-orange:#F59E0B; --status-orange-bg:#FFFBEB;
+  --status-green:#10B981; --status-green-bg:#ECFDF5;
+  
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{font-family:'Poppins', sans-serif; background:var(--bg); color:var(--text-main); min-height:100vh; display:flex; align-items:center; justify-content:center;}
+
+/* --- LOGIN PAGE --- */
+#login-container{width:100%; max-width:420px; padding:20px;}
+.login-card{background:#FFF; border-radius:20px; padding:40px; box-shadow:var(--shadow-lg); text-align:center; border-top:6px solid var(--cfg-red);}
+.login-card h2{font-size:22px; font-weight:700; margin-bottom:8px; color:var(--cfg-black);}
+.login-card p{font-size:14px; color:var(--text-muted); margin-bottom:30px;}
+.login-form-group{display:flex; flex-direction:column; gap:8px; text-align:left; margin-bottom:20px;}
+.login-form-group label{font-size:13px; font-weight:600; color:var(--text-main);}
+.login-form-group input{border:1px solid var(--border); border-radius:10px; padding:14px 16px; font-family:'Poppins', sans-serif; outline:none; font-size:14px; transition:0.2s;}
+.login-form-group input:focus{border-color:var(--cfg-red); box-shadow:0 0 0 4px var(--cfg-red-soft);}
+.btn-login{background:var(--cfg-red); color:#FFF; width:100%; padding:14px; border:0; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; transition:0.2s; box-shadow:0 4px 12px rgba(230,51,42,0.3); font-family:'Poppins', sans-serif;}
+.btn-login:hover{background:var(--cfg-red-dark); transform:translateY(-2px);}
+.login-error{color:var(--status-red); font-size:13px; font-weight:600; margin-top:10px; display:none;}
+
+/* --- MAIN APP --- */
+#app-container{display:none; width:100%; min-height:100vh; background:var(--bg); flex-direction:row; align-items:stretch; justify-content:flex-start;}
+
+.sidebar{width:280px; background:var(--cfg-black); position:fixed; inset:0 auto 0 0; z-index:10; display:flex; flex-direction:column;}
+.brand{height:100px; display:flex; align-items:center; justify-content:center; border-bottom:1px solid rgba(255,255,255,0.1); padding:0 20px; background:#fff;}
+.brand img{max-width:220px; height:auto;}
+
+.nav{padding:24px 16px; flex:1; overflow-y:auto;}
+.nav button{width:100%; border:0; background:transparent; padding:14px 18px; margin-bottom:8px; border-radius:10px; text-align:left; color:#9CA3AF; font-size:14px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:14px; transition:all 0.3s ease; font-family:'Poppins', sans-serif;}
+.nav button:hover{background:rgba(255,255,255,0.05); color:#FFF; transform:translateX(4px);}
+.nav button.active{background:var(--cfg-red); color:#FFF; font-weight:600; box-shadow:0 4px 12px rgba(230,51,42,0.4);}
+.nav .icon-svg{width:22px; height:22px; fill:currentColor;}
+.nav .logout-btn{margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); border-radius:0; padding-top:20px;}
+.nav .logout-btn:hover{color:var(--status-red); background:transparent; transform:none;}
+
+.main{margin-left:280px; flex:1; display:flex; flex-direction:column;}
+.topbar{height:90px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 40px; position:sticky; top:0; z-index:5;}
+.title{font-size:22px; font-weight:700; color:var(--cfg-black);}
+.user{display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500; color:var(--text-muted);}
+.user-avatar{width:44px; height:44px; background:var(--cfg-red); color:#FFF; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;}
+
+.content{padding:40px; max-width:1600px; margin:0 auto; width:100%;}
+.hero{background:linear-gradient(135deg, var(--cfg-red), #FF6B63); color:#FFF; border-radius:20px; padding:40px; margin-bottom:32px; position:relative; overflow:hidden; box-shadow:var(--shadow-md);}
+.hero h1{margin:0 0 12px; font-size:28px; font-weight:800;}
+.hero p{margin:0; font-size:15px; opacity:0.9;}
+
+.cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-bottom:32px;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:var(--shadow-sm); transition:0.3s;}
+.card:hover{transform:translateY(-5px); box-shadow:var(--shadow-lg); border-color:var(--cfg-red);}
+.card .label{color:var(--text-muted); font-size:13px; font-weight:600; text-transform:uppercase; margin-bottom:12px;}
+.card .value{font-size:36px; font-weight:800; color:var(--cfg-black);}
+
+.panel{background:var(--surface); border:1px solid var(--border); border-radius:16px; margin-bottom:32px; box-shadow:var(--shadow-sm); overflow:hidden;}
+.panel-head{padding:24px 30px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+.panel-head h2{font-size:18px; font-weight:700; color:var(--cfg-black);}
+.panel-body{padding:30px;}
+.actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+.btn{border:0; border-radius:10px; padding:12px 24px; cursor:pointer; font-weight:600; font-size:14px; transition:0.2s; display:inline-flex; align-items:center; gap:8px; font-family:'Poppins', sans-serif;}
+.btn-primary{background:var(--cfg-red); color:#FFF; box-shadow:0 4px 12px rgba(230,51,42,0.3);}
+.btn-primary:hover{background:var(--cfg-red-dark); transform:translateY(-2px);}
+.btn-light{background:#FFF; color:var(--text-main); border:1px solid var(--border);}
+.btn-light:hover{background:var(--bg);}
+
+.toolbar{display:flex; gap:16px; align-items:center; margin-bottom:24px; flex-wrap:wrap;}
+input, select, textarea{border:1px solid var(--border); border-radius:10px; padding:12px 16px; font:inherit; font-size:14px; font-family:'Poppins', sans-serif; outline:none; transition:0.2s;}
+input:focus, select:focus, textarea:focus{border-color:var(--cfg-red); box-shadow:0 0 0 4px var(--cfg-red-soft);}
+input.search{min-width:300px;}
+
+table{width:100%; border-collapse:separate; border-spacing:0; font-size:14px;}
+th{background:#F9FAFB; color:var(--text-muted); text-align:left; padding:16px 20px; border-bottom:1px solid var(--border); font-size:12px; text-transform:uppercase; font-weight:600;}
+td{padding:16px 20px; border-bottom:1px solid var(--border); vertical-align:middle; color:var(--text-main); font-weight:500;}
+tr:hover td{background:#F9FAFB;}
+
+.badge{display:inline-flex; padding:6px 14px; border-radius:50px; font-size:12px; font-weight:700;}
+.badge-red{background:var(--status-red-bg); color:var(--status-red);}
+.badge-orange{background:var(--status-orange-bg); color:var(--status-orange);}
+.badge-green{background:var(--status-green-bg); color:var(--status-green);}
+.small-btn{border:0; background:transparent; color:var(--cfg-red); font-weight:700; cursor:pointer; font-size:13px;}
+
+.page{display:none; animation:fadeIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+.modal{display:none; position:fixed; inset:0; background:rgba(17,24,39,0.6); z-index:50; align-items:center; justify-content:center; padding:20px;}
+.modal.open{display:flex;}
+.modal-box{background:#FFF; border-radius:20px; max-width:750px; width:100%; max-height:90vh; overflow:auto;}
+.modal-head{padding:24px 30px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:#F9FAFB;}
+.modal-head strong{font-size:18px; font-weight:700; color:var(--cfg-black);}
+.modal-body{padding:30px;}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+.form-group{display:flex; flex-direction:column; gap:8px;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:13px; font-weight:600; color:var(--text-main);}
+
+@media(max-width:1024px){ .sidebar{width:240px;} .main{margin-left:240px;} .form-grid{grid-template-columns:1fr;} }
+@media(max-width:768px){
+  .sidebar{position:static; width:100%; height:auto;}
+  #app-container{flex-direction:column;}
+  .main{margin-left:0;}
+  .nav{display:flex; overflow-x:auto; padding:12px;}
+  .nav button{min-width:max-content; margin-bottom:0; margin-right:8px;}
+  .content{padding:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN PAGE ================= -->
+<div id="login-container">
+  <div class="login-card">
+    <!-- LOGO CFG BANK (SVG exact) -->
+    <svg style="margin: 0 auto 30px auto; display: block; width: 220px;" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="20" width="200" height="40" fill="#E30613"/>
+      <text x="25" y="49" font-family="Arial, sans-serif" font-weight="bold" font-size="26" fill="#ffffff" letter-spacing="1">CFG BANK</text>
+      <circle cx="230" cy="40" r="25" fill="#fff" stroke="#E30613" stroke-width="4"/>
+      <circle cx="230" cy="40" r="21" fill="#E30613"/>
+      <path d="M230 25 C235 30 240 30 235 40 C230 50 225 50 230 40 Z" fill="#fff"/>
+      <path d="M215 40 C220 45 220 50 230 45 C240 40 240 35 230 40 Z" fill="#fff"/>
+      <path d="M245 40 C240 35 240 30 230 35 C220 40 220 45 230 40 Z" fill="#fff"/>
+      <path d="M230 55 C225 50 220 50 225 40 C230 30 235 30 230 40 Z" fill="#fff"/>
+      <circle cx="230" cy="40" r="4" fill="#E30613"/>
+    </svg>
+    
+    <h2>Connexion Backoffice</h2>
+    <p>Accédez à votre espace CTT Casablanca</p>
+
+    <div class="login-form-group">
+      <label>Nom d'utilisateur</label>
+      <input type="text" id="loginUser" placeholder="Ex: admin">
+    </div>
+    <div class="login-form-group">
+      <label>Mot de passe</label>
+      <input type="password" id="loginPass" placeholder="Ex: 1234">
+    </div>
+
+    <button class="btn-login" onclick="checkLogin()">Se connecter</button>
+    <div class="login-error" id="loginError">Identifiants incorrects. Veuillez réessayer.</div>
+  </div>
+</div>
+
+<!-- ================= APP CONTAINER ================= -->
+<div id="app-container">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <!-- LOGO CFG BANK (SVG exact) -->
+      <svg style="width: 220px; height: auto;" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="20" width="200" height="40" fill="#E30613"/>
+        <text x="25" y="49" font-family="Arial, sans-serif" font-weight="bold" font-size="26" fill="#ffffff" letter-spacing="1">CFG BANK</text>
+        <circle cx="230" cy="40" r="25" fill="#fff" stroke="#E30613" stroke-width="4"/>
+        <circle cx="230" cy="40" r="21" fill="#E30613"/>
+        <path d="M230 25 C235 30 240 30 235 40 C230 50 225 50 230 40 Z" fill="#fff"/>
+        <path d="M215 40 C220 45 220 50 230 45 C240 40 240 35 230 40 Z" fill="#fff"/>
+        <path d="M245 40 C240 35 240 30 230 35 C220 40 220 45 230 40 Z" fill="#fff"/>
+        <path d="M230 55 C225 50 220 50 225 40 C230 30 235 30 230 40 Z" fill="#fff"/>
+        <circle cx="230" cy="40" r="4" fill="#E30613"/>
+      </svg>
+    </div>
+    
+    <nav class="nav">
+      <button class="active" onclick="showPage('home',this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg> Tableau de bord
+      </button>
+      <button onclick="showPage('alertes',this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg> Surveillance DC
+      </button>
+      <button onclick="showPage('declare',this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg> Déclarer Incident
+      </button>
+      <button onclick="showPage('suivi',this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg> Suivi Alertes
+      </button>
+      <button onclick="showPage('admin',this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> Admin Utilisateurs
+      </button>
+      <button onclick="showPage('stats',this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z"/></svg> Statistiques
+      </button>
+      
+      <button class="logout-btn" onclick="logout()">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg> Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+  <header class="topbar">
+    <div class="title" id="pageTitle">Tableau de bord - CTT Casablanca</div>
+    <div class="user">
+      <span>Région : <b style="color:var(--cfg-red);">CTT Casablanca</b></span>
+      <div class="user-avatar">C</div>
+    </div>
+  </header>
+  
+  <div class="content">
+
+  <!-- ACCUEIL -->
+  <section id="home" class="page active">
+    <div class="hero">
+      <h1>Bienvenue sur le Backoffice CFG Bank</h1>
+      <p>Espace de gestion dédié à la région <b>CTT Casablanca</b>. Suivez vos alertes Data Center en temps réel.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="label">Alertes Ouvertes</div><div class="value" style="color:var(--status-red)">4</div></div>
+      <div class="card"><div class="label">En Cours</div><div class="value" style="color:var(--status-orange)">2</div></div>
+      <div class="card"><div class="label">Résolues</div><div class="value" style="color:var(--status-green)">15</div></div>
+      <div class="card"><div class="label">SLA Respecté</div><div class="value" style="color:#3B82F6">96%</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Dernières Alertes DC (CTT Casablanca)</h2>
+        <button class="btn btn-light" onclick="showPage('suivi',document.querySelectorAll('.nav button')[3])">Voir tout</button>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <table>
+          <thead><tr><th>Type d'équipement</th><th>Modèle</th><th>État</th><th>IP</th><th>Salle</th></tr></thead>
+          <tbody id="homeRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SURVEILLANCE DC -->
+  <section id="alertes" class="page">
+    <div class="hero">
+      <h1>Surveillance Data Center</h1>
+      <p>Alertes des équipements en temps réel (EcoStruxure IT).</p>
+    </div>
+    
+    <div class="cards">
+      <div class="card"><div class="label">Total Équipements</div><div class="value">40+</div></div>
+      <div class="card"><div class="label">Pannes (Rouge)</div><div class="value" style="color:var(--status-red)">2</div></div>
+      <div class="card"><div class="label">Critiques</div><div class="value" style="color:var(--status-orange)">2</div></div>
+      <div class="card"><div class="label">Informatif</div><div class="value" style="color:#3B82F6">1</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Alertes Actives & Historique</h2>
+        <div class="actions">
+          <select id="filtreSalle" onchange="filterAlertes()">
+            <option value="">Toutes les salles</option>
+            <option>TELECOM ARRIVAL ROOM</option>
+            <option>Salle IT 2</option>
+            <option>Technical & Telecom Network Room 1</option>
+            <option>Technical & Telecom Network Room 2</option>
+            <option>Terrace IGH</option>
+          </select>
+          <select id="filtreEtat" onchange="filterAlertes()">
+            <option value="">Tous les états</option>
+            <option>Panne</option>
+            <option>Critique</option>
+            <option>Normal</option>
+            <option>Informatif</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Type d'équipement</th>
+              <th>Modèle</th>
+              <th>État</th>
+              <th>Nom d'hôte (IP)</th>
+              <th>Salle / Emplacement</th>
+            </tr>
+          </thead>
+          <tbody id="alertesRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECLARER -->
+  <section id="declare" class="page">
+    <div class="hero"><h1>Déclarer une alerte</h1><p>Signaler une nouvelle alerte pour l'agence CTT Casablanca.</p></div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="actions"><button class="btn btn-primary" onclick="openModal('Nouvelle alerte')">+ Nouvelle Alerte</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUIVI -->
+  <section id="suivi" class="page">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Suivi des alertes - CTT Casablanca</h2>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="openModal('Nouvelle alerte')">+ Déclarer</button>
+          <button class="btn btn-light" onclick="exportCSV()">Exporter CSV</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <input class="search" id="search" placeholder="Rechercher une alerte..." oninput="filterRows()">
+          <select id="statusFilter" onchange="filterRows()">
+            <option value="">Tous les états</option>
+            <option>Panne</option>
+            <option>Critique</option>
+            <option>Normal</option>
+            <option>Informatif</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Type d'équipement</th><th>Modèle</th><th>État</th><th>Nom d'hôte (IP)</th><th>Salle / Emplacement</th></tr></thead>
+            <tbody id="incidentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="admin" class="page">
+    <div class="hero"><h1>Administration</h1><p>Gestion des utilisateurs de la région CTT Casablanca.</p></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Gestion des utilisateurs</h2>
+        <button class="btn btn-primary" onclick="openUserModal()">+ Ajouter</button>
+      </div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <input class="search" id="userSearch" placeholder="Rechercher un utilisateur..." oninput="filterUsers()">
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Utilisateur</th><th>Nom</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="userRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats" class="page">
+    <div class="hero"><h1>Statistiques</h1><p>Aperçu des indicateurs de performance du Data Center.</p></div>
+    <div class="cards"><div class="card"><div class="label">Alertes mois</div><div class="value">45</div></div><div class="card"><div class="label">Taux résolution</div><div class="value green">92%</div></div><div class="card"><div class="label">Délai moyen</div><div class="value">2h</div></div><div class="card"><div class="label">SLA</div><div class="value green">98%</div></div></div>
+  </section>
+
+  </div></main>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="modalTitle">Déclarer une alerte</strong>
+      <button class="btn btn-light" onclick="closeModal()">Fermer</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Agence (Fixe)</label><input value="CTT Casablanca" readonly style="background:#F3F4F6;"></div>
+        <div class="form-group"><label>Type d'équipement</label><input id="platform" placeholder="Ex. Unité de refroidissement / PDU"></div>
+        <div class="form-group"><label>Modèle</label><input id="category" placeholder="Ex. AP8853 / Leonardo DX"></div>
+        <div class="form-group"><label>État</label><select id="priority"><option>Panne</option><option>Critique</option><option>Informatif</option><option>Normal</option></select></div>
+        <div class="form-group full"><label>Détails / Description</label><textarea id="description" rows="3" placeholder="Détails de l'alerte..."></textarea></div>
+      </div>
+      <div style="margin-top:30px; text-align:right;">
+        <button class="btn btn-light" onclick="closeModal()">Annuler</button> 
+        <button class="btn btn-primary" onclick="saveIncident()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="userModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="userModalTitle">Ajouter un utilisateur</strong>
+      <button class="btn btn-light" onclick="closeUserModal()">Fermer</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Login</label><input id="uLogin" placeholder="Ex. OPS.CASA"></div>
+        <div class="form-group"><label>Nom complet</label><input id="uName" placeholder="Ex. Mohammed ALAMI"></div>
+        <div class="form-group"><label>Rôle</label><select id="uRole"><option>Opérateur</option><option>Superviseur</option><option>Administrateur</option></select></div>
+        <div class="form-group"><label>Statut</label><select id="uStatus"><option>Actif</option><option>Inactif</option></select></div>
+        <div class="form-group"><label>Mot de passe</label><input id="uPassword" type="password" placeholder="••••••••"></div>
+      </div>
+      <div style="margin-top:30px; text-align:right;">
+        <button class="btn btn-light" onclick="closeUserModal()">Annuler</button> 
+        <button class="btn btn-primary" onclick="saveUser()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ LOGIN SYSTEM ============
+function checkLogin() {
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value.trim();
+  const error = document.getElementById("loginError");
+
+  // LOGIN: admin / PASSWORD: 1234
+  if (user === "admin" && pass === "1234") {
+    document.getElementById("login-container").style.display = "none";
+    document.getElementById("app-container").style.display = "flex";
+    document.body.style.background = "var(--bg)";
+    document.body.style.alignItems = "stretch";
+    renderRows(); 
+    renderUsers();
+    renderAlertes();
+  } else {
+    error.style.display = "block";
+    setTimeout(() => { error.style.display = "none"; }, 3000);
+  }
+}
+
+document.getElementById("loginPass").addEventListener("keypress", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    checkLogin();
+  }
+});
+
+function logout() {
+  document.getElementById("app-container").style.display = "none";
+  document.getElementById("login-container").style.display = "block";
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+  document.body.style.background = "var(--bg)";
+  document.body.style.alignItems = "center";
+}
+
+// ============ DATA ALERTES DC ============
+const alertesDC = [
+  { type: "Unité de refroidissement", modele: "Leonardo DX Cooling", etat: "Panne", ip: "10.1.8.31", salle: "TELECOM ARRIVAL ROOM" },
+  { type: "Unité de refroidissement", modele: "Leonardo DX Cooling", etat: "Panne", ip: "10.1.8.32", salle: "TELECOM ARRIVAL ROOM" },
+  { type: "Prise PDU rackable", modele: "AP8853", etat: "Normal", ip: "10.1.8.224", salle: "TELECOM ARRIVAL ROOM" },
+  { type: "Commutateur de transfert", modele: "AP4424A", etat: "Normal", ip: "10.1.8.183", salle: "TELECOM ARRIVAL ROOM" },
+  { type: "Unité de refroidissement", modele: "Aquaflair TSA/TRA", etat: "Critique", ip: "10.1.8.147", salle: "Terrace IGH" },
+  { type: "Unité de refroidissement", modele: "Aquaflair TSA/TRA", etat: "Normal", ip: "10.1.8.143", salle: "Terrace IGH" },
+  { type: "NetBotz Appliance", modele: "NetBotz Rack Monitor 750", etat: "Critique", ip: "10.1.8.129", salle: "Salle IT 2" },
+  { type: "Unité de refroidissement", modele: "RE3C10DBH1SP", etat: "Normal", ip: "10.1.8.104", salle: "Salle IT 2" },
+  { type: "Onduleur", modele: "EMUPS50K250PBH", etat: "Informatif", ip: "10.1.8.10", salle: "Technical & Telecom Network Room 1" },
+  { type: "Prise PDU rackable", modele: "AP8853", etat: "Normal", ip: "10.1.8.173", salle: "Technical & Telecom Network Room 1" },
+  { type: "Prise PDU rackable", modele: "AP8853", etat: "Normal", ip: "10.1.8.65", salle: "Technical & Telecom Network Room 2" },
+  { type: "Commutateur de transfert", modele: "AP4424A", etat: "Normal", ip: "10.1.8.192", salle: "Technical & Telecom Network Room 2" }
+];
+
+function getBadgeClass(etat) {
+  if(etat === "Panne" || etat === "Critique") return "badge-red";
+  if(etat === "Informatif") return "badge-orange";
+  return "badge-green";
+}
+
+function renderAlertes() {
+  const tbody = document.getElementById("alertesRows");
+  tbody.innerHTML = alertesDC.map(a => `
+    <tr data-salle="${a.salle}" data-etat="${a.etat}">
+      <td><b>${a.type}</b></td>
+      <td><code style="background:#F3F4F6; padding:4px 8px; border-radius:4px; color:var(--cfg-red); font-weight:700;">${a.modele}</code></td>
+      <td><span class="badge ${getBadgeClass(a.etat)}">${a.etat}</span></td>
+      <td>${a.ip}</td>
+      <td>${a.salle}</td>
+    </tr>
+  `).join("");
+}
+
+function filterAlertes() {
+  const salleF = document.getElementById("filtreSalle").value;
+  const etatF = document.getElementById("filtreEtat").value;
+  document.querySelectorAll("#alertesRows tr").forEach(row => {
+    const matchSalle = !salleF || row.dataset.salle === salleF;
+    const matchEtat = !etatF || row.dataset.etat === etatF;
+    row.style.display = (matchSalle && matchEtat) ? "" : "none";
+  });
+}
+
+// ============ DATA INCIDENTS (NOW ALERTS) ============
+let incidents = JSON.parse(localStorage.getItem("cfg_alerts_ctt")) || [
+  { type: "Unité de refroidissement", modele: "Leonardo DX Cooling", etat: "Panne", ip: "10.1.8.31", salle: "TELECOM ARRIVAL ROOM" },
+  { type: "Unité de refroidissement", modele: "Leonardo DX Cooling", etat: "Panne", ip: "10.1.8.32", salle: "TELECOM ARRIVAL ROOM" },
+  { type: "Unité de refroidissement", modele: "Aquaflair TSA/TRA", etat: "Critique", ip: "10.1.8.147", salle: "Terrace IGH" },
+  { type: "NetBotz Appliance", modele: "NetBotz Rack Monitor 750", etat: "Critique", ip: "10.1.8.129", salle: "Salle IT 2" },
+  { type: "Onduleur", modele: "EMUPS50K250PBH", etat: "Informatif", ip: "10.1.8.10", salle: "Technical & Telecom Network Room 1" }
+];
+
+function saveToStorage(){ localStorage.setItem("cfg_alerts_ctt", JSON.stringify(incidents)); }
+
+function renderRows(){
+  document.getElementById("incidentRows").innerHTML = incidents.map(x=>`
+    <tr data-text="${(x.type+x.modele+x.etat).toLowerCase()}">
+      <td><b>${x.type}</b></td><td><code>${x.modele}</code></td>
+      <td><span class="badge ${getBadgeClass(x.etat)}">${x.etat}</span></td><td>${x.ip}</td><td>${x.salle}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("homeRows").innerHTML = incidents.slice(0,5).map(x=>`
+    <tr>
+      <td><b>${x.type}</b></td><td><code>${x.modele}</code></td>
+      <td><span class="badge ${getBadgeClass(x.etat)}">${x.etat}</span></td><td>${x.ip}</td><td>${x.salle}</td>
+    </tr>
+  `).join("");
+}
+
+function showPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  const titles={home:"Tableau de bord - CTT Casablanca",alertes:"Surveillance DC",declare:"Déclarer Alerte",suivi:"Suivi des Alertes",admin:"Administration",stats:"Statistiques"};
+  document.getElementById("pageTitle").textContent=titles[id];
+  window.scrollTo(0,0);
+}
+
+function filterRows(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const s = document.getElementById("statusFilter").value;
+  document.querySelectorAll("#incidentRows tr").forEach(r=>{
+    const ok = (!q || r.dataset.text.includes(q)) && (!s || r.textContent.includes(s));
+    r.style.display = ok ? "" : "none";
+  });
+}
+
+function openModal(cat){
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("modalTitle").textContent = "Déclarer — " + cat;
+  document.getElementById("platform").value = "";
+  document.getElementById("category").value = "";
+  document.getElementById("description").value = "";
+}
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+
+function saveIncident(){
+  const type = document.getElementById("platform").value || "Équipement inconnu";
+  const modele = document.getElementById("category").value || "N/A";
+  const etat = document.getElementById("priority").value;
+  
+  const newInc = {
+    type: type,
+    modele: modele,
+    etat: etat,
+    ip: "N/A",
+    salle: "CTT Casablanca"
+  };
+  
+  incidents.unshift(newInc); 
+  saveToStorage(); 
+  renderRows(); 
+  closeModal();
+  alert("L'alerte a été déclarée avec succès pour CTT Casablanca !");
+}
+
+function exportCSV(){
+  const csv = ["Type,Modèle,État,IP,Salle", ...incidents.map(x=>[x.type,x.modele,x.etat,x.ip,x.salle].join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="alertes_ctt.csv"; a.click();
+}
+
+// ============ ADMIN USERS ============
+let users = JSON.parse(localStorage.getItem("cfg_users_ctt")) || [
+  {login:"ADMIN.CASA", name:"Administrateur CTT", role:"Administrateur", status:"Actif"},
+  {login:"OPS.CASA",  name:"Opérateur CTT", role:"Opérateur", status:"Actif"}
+];
+function saveUsersStorage(){ localStorage.setItem("cfg_users_ctt", JSON.stringify(users)); }
+function renderUsers(){
+  document.getElementById("userRows").innerHTML = users.map((u,i)=>`
+    <tr data-text="${(u.login+u.name+u.role).toLowerCase()}">
+      <td><b>${u.login}</b></td><td>${u.name}</td><td>${u.role}</td>
+      <td><span class="badge ${u.status==='Actif'?'badge-green':'badge-red'}">${u.status}</span></td>
+      <td><button class="small-btn" style="color:var(--cfg-red)" onclick="deleteUser(${i})">Supprimer</button></td>
+    </tr>
+  `).join("");
+}
+function openUserModal(){ document.getElementById("userModalTitle").textContent="Ajouter un utilisateur"; document.getElementById("uLogin").value=""; document.getElementById("uName").value=""; document.getElementById("userModal").classList.add("open"); }
+function closeUserModal(){ document.getElementById("userModal").classList.remove("open"); }
+function saveUser(){
+  const login = document.getElementById("uLogin").value, name = document.getElementById("uName").value, role = document.getElementById("uRole").value, status = document.getElementById("uStatus").value;
+  if(!login || !name) return alert("Login et nom requis.");
+  users.push({login,name,role,status});
+  saveUsersStorage(); renderUsers(); closeUserModal();
+}
+function deleteUser(i){ if(confirm("Supprimer l'utilisateur "+users[i].login+" ?")){ users.splice(i,1); saveUsersStorage(); renderUsers(); } }
+function filterUsers(){
+  const q = document.getElementById("userSearch").value.toLowerCase();
+  document.querySelectorAll("#userRows tr").forEach(row=>{ row.style.display = (!q||row.dataset.text.includes(q)) ? "" : "none"; });
+}
+</script>
+</body>
+</html>
